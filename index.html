@@ -236,6 +236,7 @@ button[aria-pressed=true]{background:var(--ye)}
 .head{display:flex;align-items:center;gap:10px;margin:-6px -6px 0 0}.head h2{flex:1;white-space:nowrap}
 .head .x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none}
 .num{display:inline-flex;align-items:center;gap:5px;font-size:20px;line-height:26px;white-space:nowrap}.num svg{width:27px;height:27px}
+.real .test{display:none!important}
 .test{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:16px;border-top:3px dashed #D5DEE3;padding-top:9px}
 .test button{min-height:44px;border-width:2px;font-size:16px;padding:0 4px;border-radius:14px}
 .sheet .go{min-height:62px;font-size:27px;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -359,6 +360,9 @@ const mem={prac:0,off:0,mute:0,song:'walk',bean:0,own:{duck:1},hero:'duck',star:
 try{Object.assign(mem,JSON.parse(localStorage.getItem('duck-kong')||'{}'))}catch(e){}
 for(const[k,v]of Object.entries({own:{duck:1},star:{},rec:{},opened:{},item:{}}))if(!mem[k]||typeof mem[k]!='object')mem[k]=v; // 저장된 값이 깨져 있어도 켜지게
 for(const k of['tube','umb','pouch'])mem.item[k]=mem.item[k]||0;for(const k of['bean','tk','off'])mem[k]=+mem[k]||0;
+// 공개 사이트에서는 시험용 버튼을 숨긴다. 주소 뒤에 ?test를 붙이면 보인다
+const TEST=!/\.github\.io$/.test(location.hostname)||/[?&]test\b/.test(location.search);
+document.documentElement.classList.toggle('real',!TEST);if(!TEST){delete mem.skew;delete mem.all} // 전에 시험용 버튼으로 돌려 둔 시계와 모두 열기는 되돌린다
 if(!(mem.v>=9)){ // 예전 시험판 기록 이어받기: 그때 난이도는 지금의 보통이다
  const b=mem.bests||{};if(mem.best&&!b.walk)b.walk=mem.best;
  for(const k in b)mem.rec[k]=[0,b[k],0,0];for(const k in mem.clear||{})mem.star[k]=2;
