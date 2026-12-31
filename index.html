@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>오리발 콩콩</title>
-<meta name="claude:search" content="왼발과 오른발 버튼을 박자에 맞춰 눌러 오리를 연못 건너로 보내는 33초짜리 리듬 게임 시험판. 캉캉, 환희의 송가, 터키 행진곡, 징글벨 등 여섯 곡 중에서 고르고, 곡마다 밟는 순서가 다르다. 주황 발판은 왼발, 파랑 발판은 오른발, 통나무는 두 발, 잠자는 개구리는 밟지 않는다. 처음 시작하면 움직이는 그림으로 하는 법을 알려 준다. 빠지면 시험용 가짜 광고를 보고 한 번 이어 할 수 있다. 하루 동안 쌓은 걸음으로 상자를 열어 시험용 가짜 포인트를 받고, 가짜 광고를 보면 2배로 받는다. 걸은 만큼 모은 콩으로 병아리, 펭귄, 토끼, 고양이 같은 친구를 데려와 바꿔 쓸 수 있다. 짝짝이 장화를 신은 오리가 나오는 그림책 같은 세로 화면. 리듬 게임, 발박자 게임, 타이밍 게임.">
+<meta name="claude:search" content="왼발과 오른발 버튼을 박자에 맞춰 눌러 오리를 연못 건너로 보내는 40초짜리 리듬 게임 시험판. 캉캉, 환희의 송가, 터키 행진곡, 징글벨 등 여섯 곡 중에서 고르고, 곡마다 밟는 순서가 다르다. 주황 발판은 왼발, 파랑 발판은 오른발, 통나무는 두 발, 잠자는 개구리는 밟지 않는다. 처음 시작하면 움직이는 그림으로 하는 법을 알려 준다. 빠지면 시험용 가짜 광고를 보고 한 번 이어 할 수 있다. 하루 동안 쌓은 걸음으로 상자를 열어 시험용 가짜 포인트를 받고, 가짜 광고를 보면 2배로 받는다. 걸은 만큼 모은 콩으로 병아리, 펭귄, 토끼, 고양이 같은 친구를 데려와 바꿔 쓸 수 있다. 짝짝이 장화를 신은 오리가 나오는 그림책 같은 세로 화면. 리듬 게임, 발박자 게임, 타이밍 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">
 <style>
@@ -132,7 +132,7 @@ button[aria-pressed=true]{background:var(--ye)}
 <section class="view sheet" id="set" role="dialog" aria-label="설정" hidden><div>
   <h2 class="big">설정</h2>
   <h3>속도</h3>
-  <div class="row" id="spd"><button data-v="0.85">느리게</button><button data-v="1">보통</button><button data-v="1.15">빠르게</button></div>
+  <div class="row" id="spd"><button data-v="0.85">느리게</button><button data-v="1">보통</button><button data-v="1.25">빠르게</button></div>
   <h3>앗이 세 번 나오면</h3>
   <div class="row" id="prac"><button data-v="0">풍덩 끝나기</button><button data-v="1">계속 연습하기</button></div>
   <h3>박자 보정</h3>
@@ -151,6 +151,7 @@ button[aria-pressed=true]{background:var(--ye)}
 .kind b{display:block;font-size:24px;line-height:29px}
 .kind span{font-size:18px;line-height:23px}
 #gbody ul{margin:0;padding:0;list-style:none;font-size:19px;line-height:28px;text-align:center}
+#gbody .tipbox{align-self:center;padding:4px 16px;border-radius:14px;background:#D9F1F5;font-size:17px;line-height:23px}
 #guide .foot2{display:grid;grid-template-columns:92px 1fr;gap:10px}
 #guide .go{min-height:62px;font-size:26px}
 </style>
@@ -166,7 +167,8 @@ button[aria-pressed=true]{background:var(--ye)}
       <div class="kind"><svg aria-hidden="true" width="92" height="50" viewBox="0 0 92 50" fill="none" stroke="#1B2733" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 38 a34 10 0 0 0 68 0 v-4 a34 10 0 0 0 -68 0 Z" fill="#8FA3AC" stroke-width="2.2"></path><ellipse cx="46" cy="34" rx="34" ry="10" fill="#D9E4E8" stroke-width="2.2"></ellipse><g transform="translate(46 21) scale(0.82)"><path d="M-30 14 Q-34 -14 -16 -16 Q-14 -28 -6 -18 H6 Q14 -28 16 -16 Q34 -14 30 14 Q0 22 -30 14 Z" fill="#6DBB5A"></path><path d="M-17 -10 q5 5 10 0 M7 -10 q5 5 10 0 M-9 2 q9 6 18 0" stroke-width="2.5"></path></g></svg><div><b class="big">밟지 않기</b><span>잠자는 개구리는 그냥 보내기</span></div></div>
     </div>
     <div id="g2"><p style="margin-top:8px">이럴 때 물방울이 하나 줄어요.</p>
-      <ul><li>발판을 놓쳤을 때</li><li>너무 빠르거나 늦게 눌렀을 때</li><li>반대 발을 눌렀을 때</li><li>통나무를 한 발로 밟았을 때</li><li>개구리를 밟았을 때</li></ul></div>
+      <ul><li>발판을 놓쳤을 때</li><li>반대 발을 눌렀을 때</li><li>통나무를 한 발로 밟았을 때</li><li>개구리를 밟았을 때</li></ul>
+      <p class="tipbox">쉬움에서는 줄지 않아요.<br>10번 연달아 맞추면 하나 돌아와요!</p></div>
   </div>
   <div class="foot2"><button id="gB">이전</button><button class="go" id="gN">다음</button></div>
 </div></section>
@@ -272,19 +274,21 @@ button[aria-pressed=true]{background:var(--ye)}
 
 <script>
 /* ---------- 조절 값: 속도, 판정, 박자표 ---------- */
-const PERFECT=.05, GOOD=.11, GRAB=.17, LIVES=3;
+const PERFECT=.07, GOOD=.15, WRONG=.09, LIVES=3;
+const SAFE=0, REFILL=10; // SAFE: 이 구간까지는 틀려도 물방울이 줄지 않는다(0은 쉬움). REFILL: 연달아 맞추면 물방울이 하나 돌아오는 횟수
 const SECT=[
- {n:'쉬움',bpm:100,len:12,sky:[221,241,251]},{n:'보통',bpm:120,len:16,sky:[214,242,232]},
- {n:'어려움',bpm:140,len:20,sky:[255,232,190]},{n:'극한',bpm:160,len:24,sky:[255,204,178]}];
+ {n:'쉬움',bpm:90,len:12,sky:[221,241,251]},{n:'보통',bpm:100,len:16,sky:[214,242,232]},
+ {n:'어려움',bpm:112,len:20,sky:[255,232,190]},{n:'극한',bpm:125,len:24,sky:[255,204,178]}];
 const NB=72, stepsOf=ch=>[...ch].reduce((a,c)=>a+(c=='B'?2:/[LR]/.test(c)?1:0),0);
 const secOf=i=>{let k=0;for(const s of SECT){if(i<s.len)return k;i-=s.len;k++}return SECT.length-1};
-function timeline(v){const d0=60/(100*v),cnt=[0,1,2,3].map(i=>.35+i*d0),t=[.35+4*d0];
+function timeline(v){const d0=60/(SECT[0].bpm*v),cnt=[0,1,2,3].map(i=>.35+i*d0),t=[.35+4*d0];
  for(let i=0;i<NB;i++)t.push(t[i]+60/(SECT[secOf(i)].bpm*v));return{cnt,t,d0,end:t[NB]}}
 
 /* ---------- 저장 ---------- */
 const mem={spd:1,prac:0,off:0,best:0,mute:0,song:'walk',bests:{},bean:0,own:{duck:1},hero:'duck',clear:{}};
 try{Object.assign(mem,JSON.parse(localStorage.getItem('duck-kong')||'{}'))}catch(e){}
 if(mem.best&&!mem.bests.walk)mem.bests.walk=mem.best; // 첫 시험판의 기록은 콩콩 산책 기록으로
+if(mem.spd>1)mem.spd=1.25;
 const save=()=>{try{localStorage.setItem('duck-kong',JSON.stringify(mem))}catch(e){}};
 
 /* ---------- 걸음 상자 (가짜 포인트) ----------
@@ -521,9 +525,9 @@ let starting=false;
 async function begin(){if(starting)return;starting=true;$('bStart').textContent=$('bAgain').textContent=$('bPick').textContent=$('gN').textContent='준비 중';
  try{const S=cur(),buf=(await Promise.all([song(mem.spd,S),audio()]))[0];
  latS=rawLat();const at=ac.currentTime+.12;play(buf,at);t0=at;ck.c=ac.currentTime;ck.p=performance.now()/1000;
- G={S,L:timeline(mem.spd),notes:[...S.ch].map((c,i)=>({c,i,st:0,l:0,r:0,at:0})),steps:0,p:0,g:0,m:0,lives:LIVES,d:[],prac:!!mem.prac,spd:mem.spd,seen:{},why:{},early:0,late:0,sec:-1,over:0};
+ G={S,L:timeline(mem.spd),notes:[...S.ch].map((c,i)=>({c,i,st:0,l:0,r:0,at:0})),steps:0,p:0,g:0,m:0,lives:LIVES,d:[],prac:!!mem.prac,spd:mem.spd,seen:{},why:{},early:0,late:0,combo:0,st:0,off0:mem.off,sec:-1,over:0};
  G.notes.forEach(n=>n.t=G.L.t[n.i]);Object.assign(duck,{lean:0,aim:0,tap:-9,both:-9,oops:-9});bits=[];rings=[];
- text('n','0',false);text('call','');text('sub',S.n,false);text('judge','');text('lv','쉬움 · BPM '+Math.round(100*mem.spd),false);show('play')}
+ text('n','0',false);text('call','');text('sub',S.n,false);text('judge','');text('lv','쉬움 · BPM '+Math.round(SECT[0].bpm*mem.spd),false);show('play')}
  catch(e){show('start');text('best','소리를 시작하지 못했어요. 한 번 더 눌러 주세요.',false)}
  $('bStart').textContent='시작하기';$('bAgain').textContent='다시 건너기';$('bPick').textContent='이 노래로 시작';starting=false}
 function stop(){if(src){try{src.stop()}catch(e){}src=null}}
@@ -531,11 +535,13 @@ function stop(){if(src){try{src.stop()}catch(e){}src=null}}
 const laneX=s=>195+s*95;
 function say(s,side,hint){const e=$('judge');e.style.left=(side<0?0:240)+'px';e.style.top=(geo().hit-104)+'px';e.textContent='';text('judge',s);if(hint){const m=document.createElement('small');m.textContent=hint;e.append(m)}G.jt=sec()}
 function drops(x,y,n,col='#fff',up=1){if(calm.matches)return;for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*Math.random());bits.push({x,y,vx:Math.cos(a)*(90+90*Math.random()),vy:Math.sin(a)*(150+130*Math.random())*up,t:sec(),r:2.5+3*Math.random(),c:col})}}
-function good(n,d){const a=Math.abs(d),two=n.c=='B',s=two?0:n.c=='L'?-1:1,p=a<=PERFECT;n.st=1;n.at=sec();n.p=p;const k=two?2:1;G.steps+=k;G[p?'p':'g']+=k;G.d.push(d);
+// 자동 박자 보정: 누르는 습관과 기기 소리 지연을 판이 진행되는 동안 조금씩 따라간다
+function tune(d){mem.off=Math.max(-.2,Math.min(.25,mem.off+d*(G.sec>0?.05:.15)))}
+function good(n,d){tune(d);if(!G.prac&&++G.combo%REFILL==0&&G.lives<LIVES){G.lives++;text('sub','물방울이 하나 돌아왔어요!');G.st=sec();fx.star()}const a=Math.abs(d),two=n.c=='B',s=two?0:n.c=='L'?-1:1,p=a<=PERFECT;n.st=1;n.at=sec();n.p=p;const k=two?2:1;G.steps+=k;G[p?'p':'g']+=k;G.d.push(d);
  text('n',String(G.steps));say(p?'딱!':'좋아',s,p?'':d<0?'조금 빨라요':'조금 늦어요');if(p)fx.star();
  for(const q of two?[-1,1]:[s]){rings.push({x:laneX(q),t:sec(),c:p?'#FFC93C':'#fff'});drops(laneX(q),geo().hit,p?9:5,p?'#FFE08A':'#fff')}}
 function bad(n,why,side,hint){const w=why=='개굴!'?'개구리':why=='반대 발!'?'반대 발':hint=='놓쳤어요'?'놓침':n.c=='B'&&hint=='두 발 함께!'?'통나무':'박자 어긋남';G.why[w]=(G.why[w]||0)+1;if(hint=='빨라요')G.early++;if(hint=='늦어요')G.late++;n.st=2;n.at=sec();G.m++;duck.oops=sec();say(why||'앗!',side??0,hint);why=='개굴!'?fx.frog():fx.miss();drops(195,geo().hit,10);
- if(!G.prac&&--G.lives<=0){mode='fail';G.over=sec();G.fsec=secOf(n.i);G.fnote=n.i;fx.splash();drops(195,geo().hit,22,'#fff',1.5);text('call','풍덩!');text('sub','');
+ G.combo=0;if(!G.prac&&secOf(n.i)>SAFE&&--G.lives<=0){mode='fail';G.over=sec();G.fsec=secOf(n.i);G.fnote=n.i;fx.splash();drops(195,geo().hit,22,'#fff',1.5);text('call','풍덩!');text('sub','');
   if(src){const t=ac.currentTime;src.playbackRate.setValueAtTime(1,t);src.playbackRate.linearRampToValueAtTime(.25,t+.7);const x=src;setTimeout(()=>{try{x.stop()}catch(e){}},720)}
   setTimeout(()=>{if(G&&mode=='fail')canContinue()?askContinue():finish(false)},1600)}}
 function step(s,stamp){ // s: -1 왼발, 1 오른발
@@ -543,15 +549,16 @@ function step(s,stamp){ // s: -1 왼발, 1 오른발
  const b=$(s<0?'fL':'fR');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),110);
  foot(s);duck.aim=s;duck.head=s;duck.tap=sec();
  let same=null,other=null;
- for(const n of G.notes){if(n.st)continue;const d=t-n.t;if(d<-GRAB)break;if(Math.abs(d)>GRAB)continue;
-  const mine=n.c=='B'||(s<0?/[Lf]/:/[RF]/).test(n.c);
-  if(mine){if(!same||Math.abs(d)<Math.abs(t-same.t))same=n}else if(/[LR]/.test(n.c)&&Math.abs(d)<=GOOD)other=n}
+ for(const n of G.notes){if(n.st)continue;const d=t-n.t;if(d<-.3)break;
+  const mine=n.c=='B'||(s<0?/[Lf]/:/[RF]/).test(n.c);if(d<-GOOD){if(mine&&!same&&!/[Ff]/.test(n.c)){if(!n.early)tune(-.12);n.early=1}break}if(d>GOOD)continue;
+  if(mine){if(!same||Math.abs(d)<Math.abs(t-same.t))same=n}else if(/[LR]/.test(n.c)&&Math.abs(d)<=WRONG)other=n}
  if(same){const d=t-same.t;
-  if(/[Ff]/.test(same.c)){if(Math.abs(d)<=GOOD+.02)bad(same,'개굴!',s);return}
-  if(same.c=='B'){if(Math.abs(d)>GOOD)return bad(same,'앗!',0,d<0?'빨라요':'늦어요');
+  if(/[Ff]/.test(same.c)){if(Math.abs(d)<=WRONG)bad(same,'개굴!',s);return}
+  if(same.c=='B'){
    if(s<0)same.l=same.l||[d];else same.r=same.r||[d];
    if(same.l&&same.r){duck.aim=0;duck.both=sec();good(same,Math.abs(same.l[0])>Math.abs(same.r[0])?same.l[0]:same.r[0])}return}
-  return Math.abs(d)<=GOOD?good(same,d):bad(same,'앗!',s,d<0?'빨라요':'늦어요')}
+  return good(same,d)}
+ const gone=G.notes.find(n=>!n.late&&(n.st==0||n.auto)&&n.st!=1&&n.c==(s<0?'L':'R')&&t-n.t>GOOD&&t-n.t<.3);if(gone){gone.late=1;tune(.12);say('앗!',s,'늦어요');G.late++;return} // 한참 늦게 누른 것도 보정에 쓴다
  if(other)bad(other,'반대 발!',s)}
 /* ---------- 이어하기 (리워드 광고) ---------- */
 const AD_SEC=5; // 가짜 광고 길이. 실제 광고는 보통 더 길다
@@ -612,16 +619,17 @@ async function resume(){const b0=G.fnote>>2<<2,s=secOf(b0),d=60/(SECT[s].bpm*G.s
  latS=rawLat();const at=ac.currentTime+.3;ck.c=ac.currentTime;ck.p=performance.now()/1000;
  for(let i=0;i<4;i++)tone(ac,master,at+i*d,i==3?1240:930,.09,.5);play(B,at+4*d,G.L.t[b0]);t0=at+4*d-G.L.t[b0];
  text('n',String(G.steps),false);text('call','');text('sub','다시 출발!');text('judge','');text('lv',SECT[s].n+' · BPM '+Math.round(SECT[s].bpm*G.spd),false);G.pos=posAt(songT());show('play')}
-const CALLS={B:['폴짝!','통나무는 두 발을 함께'],F:['쉿!','잠자는 개구리는 밟지 않기'],D:['콩콩!','같은 발을 한 번 더'],W:['뒤뚱뒤뚱!','']};
+const CALLS={B:['폴짝!','통나무는 두 발을 함께'],F:['쉿!','잠자는 개구리는 밟지 않기'],D:['콩콩!','같은 발을 한 번 더'],W:['뒤뚱뒤뚱!','몸풀기예요. 틀려도 괜찮아요']};
 function tick(){const t=songT(),p=posAt(t);if(mode=='play')G.pos=p;
  if(mode=='play'){
-  for(const n of G.notes)if(!n.st&&t-mem.off-n.t>GOOD+.02){if(/[Ff]/.test(n.c)){n.st=3;n.at=sec();say('쉿!',n.c=='F'?1:-1)}else bad(n,'앗!',n.c=='B'?0:n.c=='L'?-1:1,n.c=='B'?'두 발 함께!':'놓쳤어요');if(mode!='play')return}
+  for(const n of G.notes)if(!n.st&&t-mem.off-n.t>GOOD+.02){if(/[Ff]/.test(n.c)){n.st=3;n.at=sec();say('쉿!',n.c=='F'?1:-1)}else {n.auto=1;bad(n,'앗!',n.c=='B'?0:n.c=='L'?-1:1,n.c=='B'&&(n.l||n.r)?'두 발 함께!':n.early?'빨라요':'놓쳤어요')};if(mode!='play')return}
   const back=G.from!=null&&t<G.L.t[G.from]-.02;if(back){const c=Math.floor((t-G.L.t[G.from])/G.cd+4.02);text('call',c<0?'':['하나','둘','셋','넷'][Math.min(3,c)])}
   else if(p<0){const c=Math.floor(p+4);text('call',['하나','둘','셋','넷'][Math.max(0,c)]||'');if(c<0)text('call','')}
-  const k=Math.floor(p+1.6);if(!back&&p>-.4&&k>=0&&k<NB){const g=k>>2;if(g!=G.grp){G.grp=g;const c=G.S.ch.slice(g*4,g*4+4),y=/[Ff]/.test(c)?'F':/B/.test(c)?'B':/LL|RR/.test(c)?'D':'W';text('call',CALLS[y][0]);text('sub',G.seen[y]?'':CALLS[y][1]);G.seen[y]=1}}
+  const k=Math.floor(p+1.6);if(!back&&p>=0&&k<NB){const g=k>>2;if(g!=G.grp){G.grp=g;const c=G.S.ch.slice(g*4,g*4+4),y=/[Ff]/.test(c)?'F':/B/.test(c)?'B':/LL|RR/.test(c)?'D':'W';text('call',CALLS[y][0]);if(!G.st)text('sub',G.seen[y]?'':CALLS[y][1]);G.seen[y]=1}}
   const s=secOf(Math.max(0,Math.min(NB-1,Math.floor(p+.05))));if(!back&&s!=G.sec){G.sec=s;text('lv',SECT[s].n+' · BPM '+Math.round(SECT[s].bpm*G.spd),s>0)}
   if(t>G.L.end+.25&&!G.over){G.over=sec();text('call','다 건넜다!');text('sub','');fx.star()}
   if(t>G.L.end+1.5)finish(true)}
+ if(G.st&&sec()-G.st>1.4){G.st=0;text('sub','')}
  if(G.jt&&sec()-G.jt>.5){$('judge').textContent='';G.jt=0}}
 /* ---------- 결과 문구 ----------
  첫 줄은 상황에 맞는 한마디, 둘째 줄은 다음 판에 도움이 되는 말. 여기만 고치면 문구가 바뀐다. */
@@ -640,7 +648,8 @@ let said='';const pick=a=>{const b=a.filter(q=>q!=said);return said=b[Math.floor
 function talk(ok,avg){const top=Object.entries(G.why).sort((a,b)=>b[1]-a[1])[0];
  if(ok)return[G.p==stepsOf(G.S.ch)?TALK.perfect:G.cont?TALK.cont:G.m==0?TALK.clean:pick(TALK.clear),Math.abs(avg)<.015?TALK.even:avg<0?TALK.fast:TALK.slow];
  return[pick([...(G.cont?TALK.again:TALK.fall[G.fsec]),TALK.hero[mem.hero]]),TALK.tip[top[0]=='박자 어긋남'?(G.early>=G.late?'early':'late'):top[0]]]}
-function finish(ok){stop();const real=!G.prac&&G.spd==1,id=G.S.id,rec=real&&G.steps>(mem.bests[id]||0),TOTAL=stepsOf(G.S.ch);if(rec){mem.bests[id]=G.steps;save()}G.ok=ok;
+function finish(ok){stop();{const m=G.d.reduce((a,b)=>a+b,0)/(G.d.length||1),v=Math.sqrt(G.d.reduce((a,b)=>a+(b-m)**2,0)/(G.d.length||1));if(G.d.length<20||v>.065||G.m*3>G.d.length)mem.off=G.off0;save()} // 들쭉날쭉하게 누른 판은 보정에 쓰지 않는다
+ const real=!G.prac&&G.spd==1,id=G.S.id,rec=real&&G.steps>(mem.bests[id]||0),TOTAL=stepsOf(G.S.ch);if(rec){mem.bests[id]=G.steps;save()}G.ok=ok;
  $('rS').textContent=G.S.n;$('rN').textContent=G.steps+'걸음';$('rT').textContent=TOTAL+'걸음 중'+(rec?' · 최고 기록이에요!':real?(mem.bests[id]?' · 최고 '+mem.bests[id]+'걸음':''):G.prac?' · 연습':G.spd<1?' · 느리게':' · 빠르게');
  $('r0').textContent=G.p+'번';$('r1').textContent=G.g+'번';$('r2').textContent=G.m+'번';
  const a=G.d.length?G.d.reduce((x,y)=>x+y,0)/G.d.length:0,f=Math.abs(a).toFixed(2);
@@ -796,7 +805,7 @@ function paintStart(){paintWalk('bWalk');const b=mem.bests[cur().id];$('sName').
  if(mem.prac)$('best').textContent='연습 모드 켜짐 · 틀려도 계속돼요';else if(mem.spd!=1)$('best').textContent=(mem.spd<1?'느리게':'빠르게')+' 하는 중 · 최고 기록엔 안 들어가요'}
 $('bSound').onclick=()=>{mem.mute=mem.mute?0:1;save();if(master)master.gain.value=mem.mute?0:1;paintStart()};
 function paintSet(){for(const[id,key]of[['spd','spd'],['prac','prac']])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v==+mem[key]);
- $('offT').textContent=Math.abs(mem.off)<.005?'눌러도 자꾸 늦거나 빠르다고 나오면 맞춰 주세요.':'지금은 '+Math.abs(mem.off).toFixed(2)+'초 '+(mem.off>0?'늦게':'빨리')+' 누르는 만큼 맞춰 뒀어요.'}
+ $('offT').textContent=Math.abs(mem.off)<.005?'게임하는 동안 저절로 맞춰져요. 직접 맞출 수도 있어요.':'지금은 '+Math.abs(mem.off).toFixed(2)+'초 '+(mem.off>0?'늦게':'빨리')+' 누르는 만큼 맞춰 뒀어요.'}
 for(const id of['spd','prac'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;mem[id]=+b.dataset.v;save();paintSet();song(mem.spd)};
 $('bSet').onclick=()=>{paintSet();show('set')};$('bDone').onclick=()=>show('start');
 // 가이드: 처음 시작할 때 한 번 저절로 나온다
