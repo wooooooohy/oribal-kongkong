@@ -186,7 +186,8 @@ button[aria-pressed=true]{background:var(--ye)}
 <style>
 #cont .got{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
 #cont .got b{font-size:46px;line-height:50px}
-#cont p{font-size:19px;line-height:26px}
+#cont p{font-size:19px;line-height:26px;white-space:pre-line}
+#cont #cO{align-self:center;margin:-2px 0 -2px;padding:1px 14px;border-radius:12px;background:#D9F1F5;font-size:16px;line-height:23px}
 #cont .go{font-size:26px;display:flex;align-items:center;justify-content:center;gap:10px}
 #ad{color:#fff;align-items:stretch;gap:16px}
 #ad::before{content:'';position:absolute;inset:-3000px;background:#1B2733}
@@ -202,10 +203,11 @@ button[aria-pressed=true]{background:var(--ye)}
 .ask .foot,.ask #cnt{visibility:hidden}
 </style>
 <section class="view sheet" id="cont" role="dialog" aria-label="이어하기" hidden><div>
-  <div class="got"><div><h2 class="big">이어서 건널까요?</h2><p id="cN"></p></div><svg aria-hidden="true" width="52" height="72" viewBox="-14 -4 28 32" fill="#5CC3D6" stroke="#1B2733" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0 q14 15 0 24 q-14 -9 0 -24 Z"/></svg></div>
+  <div class="got"><div><h2 class="big">아직 안 끝났어요!</h2><p id="cN"></p></div><svg aria-hidden="true" width="52" height="72" viewBox="-14 -4 28 32" fill="#5CC3D6" stroke="#1B2733" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0 q14 15 0 24 q-14 -9 0 -24 Z"/></svg></div>
   <p id="cT"></p>
+  <p id="cO">한 판에 딱 한 번만!</p>
   <button class="go" id="cGo"><svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true"><path d="M4 3 21 13 4 23Z" fill="#1B2733" stroke="#1B2733" stroke-width="3" stroke-linejoin="round"/></svg>광고 보고 이어하기</button>
-  <button id="cNo">여기서 끝내기</button>
+  <button id="cNo">이번 판은 여기까지</button>
 </div></section>
 <section class="view" id="ad" role="dialog" aria-label="시험용 가짜 광고" hidden>
   <div class="top"><span>시험용 가짜 광고</span><button id="aX" aria-label="광고 닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20"/></svg></button></div>
@@ -555,7 +557,8 @@ function step(s,stamp){ // s: -1 왼발, 1 오른발
 const AD_SEC=5; // 가짜 광고 길이. 실제 광고는 보통 더 길다
 // 어느 구간에서 빠지든 한 판에 한 번 묻는다. 연습 모드는 원래 끝나지 않으니 묻지 않는다
 const canContinue=()=>!G.cont&&!G.prac;
-function askContinue(msg){$('cN').textContent='지금 '+G.steps+'걸음, '+SECT[G.fsec].n+' 구간이에요';$('cT').textContent=msg||'광고를 끝까지 보면 물방울 1개를 받고, 빠진 곳 바로 앞부터 이어 가요. 한 판에 한 번만 할 수 있어요.';show('cont');$('cGo').focus({preventScroll:true})}
+function askContinue(msg){const left=stepsOf(G.S.ch.slice(G.fnote>>2<<2)); // 이어서 하면 둥지까지 남는 걸음
+ $('cN').textContent='둥지까지 '+left+'걸음 남았어요';$('cT').textContent=msg||'광고를 끝까지 보면 물방울 1개를 받고\n빠진 자리부터 이어서 건너요.';show('cont');$('cGo').focus({preventScroll:true})}
 // 실제 광고를 붙일 때는 이 함수만 바꾸면 된다. 끝까지 봤으면 true, 중간에 닫았으면 false로 끝난다
 let adEnd=null;
 function showRewardAd(win){show('ad');const a=sec(),bar=$('abar').firstElementChild,go=$('aGo');let won=false;$('aB').textContent='광고 자리';go.disabled=true;go.textContent='광고 보는 중';$('aX').hidden=false;$('aT').textContent='실제로는 여기에 광고 영상이 나와요';
@@ -564,7 +567,7 @@ function showRewardAd(win){show('ad');const a=sec(),bar=$('abar').firstElementCh
   adEnd=()=>{clearInterval(iv);adEnd=null;ok(won)}})}
 $('aX').onclick=$('aGo').onclick=()=>adEnd&&adEnd();
 $('cNo').onclick=()=>finish(false);
-$('cGo').onclick=async()=>{if(await showRewardAd({big:'물방울 +1',say:'준비되면 눌러 주세요. 네 박을 세고 시작해요.',go:'이어서 건너기'}))resume();else askContinue('광고를 끝까지 봐야 물방울을 받을 수 있어요. 다시 볼까요?')};
+$('cGo').onclick=async()=>{if(await showRewardAd({big:'물방울 +1',say:'하나, 둘, 셋, 넷 다음에 출발해요!',go:'이어서 건너기'}))resume();else askContinue('앗, 광고가 끝나기 전에 닫혔어요.\n끝까지 보면 물방울을 받을 수 있어요.')};
 /* ---------- 친구들 동작 ---------- */
 let look='duck';
 const canBuy=h=>!mem.own[h.id]&&h.price>0&&mem.bean>=h.price;
@@ -608,7 +611,7 @@ async function resume(){const b0=G.fnote>>2<<2,s=secOf(b0),d=60/(SECT[s].bpm*G.s
  Object.assign(G,{cont:1,lives:1,over:0,from:b0,cd:d,grp:-1,sec:s,jt:0});Object.assign(duck,{lean:0,aim:0,tap:-9,both:-9,oops:-9});bits=[];rings=[];
  latS=rawLat();const at=ac.currentTime+.3;ck.c=ac.currentTime;ck.p=performance.now()/1000;
  for(let i=0;i<4;i++)tone(ac,master,at+i*d,i==3?1240:930,.09,.5);play(B,at+4*d,G.L.t[b0]);t0=at+4*d-G.L.t[b0];
- text('n',String(G.steps),false);text('call','');text('sub','다시 시작해요');text('judge','');text('lv',SECT[s].n+' · BPM '+Math.round(SECT[s].bpm*G.spd),false);G.pos=posAt(songT());show('play')}
+ text('n',String(G.steps),false);text('call','');text('sub','다시 출발!');text('judge','');text('lv',SECT[s].n+' · BPM '+Math.round(SECT[s].bpm*G.spd),false);G.pos=posAt(songT());show('play')}
 const CALLS={B:['폴짝!','통나무는 두 발을 함께'],F:['쉿!','잠자는 개구리는 밟지 않기'],D:['콩콩!','같은 발을 한 번 더'],W:['뒤뚱뒤뚱!','']};
 function tick(){const t=songT(),p=posAt(t);if(mode=='play')G.pos=p;
  if(mode=='play'){
