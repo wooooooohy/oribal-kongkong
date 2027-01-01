@@ -108,9 +108,10 @@ button[aria-pressed=true]{background:var(--ye)}
 #rA{display:flex;flex-direction:column;gap:1px;font-size:19px;line-height:25px}
 #rA .l0{font-size:20px;line-height:27px}
 #rA .l2{align-self:center;margin-top:3px;padding:1px 12px;border-radius:12px;background:#E3F4D8;font-size:18px;line-height:25px}
-#result.has .go{background:#fff}
+#bNext{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:30px}#bNext small{font:400 19px/22px 'Jua',sans-serif}
+#rBtn{gap:8px}#rBtn button{padding:0 4px;font-size:19px;white-space:nowrap}
 .short .l1.sub{display:none}
-.short #card{padding:9px 12px;gap:4px}.short#result .go{min-height:62px;font-size:28px}
+.short #card{padding:9px 12px;gap:4px}.short#result .go{min-height:62px;font-size:28px}.short#result #bNext{font-size:25px;gap:1px}
 </style>
 <section class="view" id="result" hidden>
   <p id="rS" class="halo"></p>
@@ -122,8 +123,9 @@ button[aria-pressed=true]{background:var(--ye)}
     <p id="rA"></p>
   </div>
   <button id="rMis" class="mcard" aria-label="시간대 미션"></button>
+  <button class="go" id="bNext" hidden></button>
   <button class="go" id="bAgain">다시 건너기</button>
-  <div class="row"><button id="bOther">다른 노래</button><button id="bHome">처음 화면</button></div>
+  <div class="row" id="rBtn"><button id="bRe" hidden>다시 건너기</button><button id="bOther">다른 노래</button><button id="bHome">처음 화면</button></div>
 </section>
 
 <style>
@@ -916,6 +918,10 @@ let said='';const pick=a=>{const b=a.filter(q=>q!=said);return said=b[Math.floor
 function talk(ok,avg){const top=Object.entries(G.why).sort((a,b)=>b[1]-a[1])[0];
  if(ok)return[G.p==stepsOf(G.ch)?TALK.perfect:G.cont?TALK.cont:G.m==0?TALK.clean:pick(TALK.clear),Math.abs(avg)<.015?TALK.even:avg<0?TALK.fast:TALK.slow];
  return[pick([...(G.cont?TALK.again:TALK.fall[G.fsec]),TALK.hero[mem.hero]]),TALK.tip[top[0]=='박자 어긋남'?(G.early>=G.late?'early':'late'):top[0]]]}
+// 다음 단계: 같은 난이도의 다음 노래. 마지막 노래까지 했으면 한 단계 위 난이도의 첫 노래
+let nextUp=null;
+function nextStage(S,l){const i=SONGS.indexOf(S);if(i+1<SONGS.length)return isOpen(i+1)?{S:SONGS[i+1],l:canLv(SONGS[i+1],l)?l:2,up:0}:null;return l<3?{S:SONGS[0],l:canLv(SONGS[0],l+1)?l+1:2,up:1}:null}
+function goNext(){const n=nextUp;if(!n||starting)return;nextUp=null;mem.song=n.S.id;mem.lv=n.l;save();$('bNext').textContent='준비 중';begin()}
 function finish(ok){if(!G||G.fin)return;G.fin=1;stop();{const m=G.d.reduce((a,b)=>a+b,0)/(G.d.length||1),v=Math.sqrt(G.d.reduce((a,b)=>a+(b-m)**2,0)/(G.d.length||1));if(G.d.length<20||v>.065||G.m*3>G.d.length)mem.off=G.off0;save()} // 들쭉날쭉하게 누른 판은 보정에 쓰지 않는다
  const S=G.S,l=G.l,id=S.id,real=!G.prac,rc=mem.rec[id]=mem.rec[id]||[0,0,0,0],rec=real&&G.steps>rc[l],TOTAL=stepsOf(G.ch);if(rec){rc[l]=G.steps;save()}G.ok=ok;
  $('rS').textContent=S.n+' · '+G.v.n;$('rN').textContent=G.steps+'걸음';$('rT').textContent=TOTAL+'걸음 중'+(rec?' · 최고 기록이에요!':real?(rc[l]?' · 최고 '+rc[l]+'걸음':''):' · 연습');
@@ -930,7 +936,9 @@ function finish(ok){if(!G||G.fin)return;G.fin=1;stop();{const m=G.d.reduce((a,b)
   if(!mem.own.frog&&clears()==SONGS.length){mem.own.frog=1;news.unshift('개구리가 잠에서 깨어 친구가 됐어요!')}save()}
  if(!news.length&&G.prac)news.push('연습 모드라 콩과 미션은 쌓이지 않아요');if(!news.length&&bn==0)news.push('10걸음부터 콩을 받을 수 있어요');
  $('rA').replaceChildren(...[t1,t2,...news.slice(0,2)].filter(Boolean).map((q,i)=>{const e=document.createElement('span');e.textContent=q;e.className='l'+Math.min(2,i)+(i==1&&news.length>1?' sub':'');return e}));
- $('r3').textContent='+'+bn;base='result';paintCard('rMis');show('result');$(mem.tk?'rMis':'bAgain').focus({preventScroll:true})}
+ $('r3').textContent='+'+bn;nextUp=ok&&!G.prac?nextStage(S,l):null;const nx=nextUp;for(const[id,on]of[['bNext',nx],['bRe',nx],['bAgain',!nx]])$(id).hidden=!on;
+ if(nx){$('bNext').innerHTML=(nx.up?LV[nx.l].n+' 도전하기':'다음 노래')+'<small>'+nx.S.n+(nx.up?'부터 다시':' · '+LV[nx.l].n)+'</small>';song(nx.l,nx.S).catch(()=>{})} // 다음 노래는 미리 만들어 둔다
+ base='result';paintCard('rMis');show('result');$(mem.tk?'rMis':nx?'bNext':'bAgain').focus({preventScroll:true})}
 
 /* ---------- 그림 ---------- */
 const cv=$('cv');let x=cv.getContext('2d');const INK='#1B2733',OR='#FF8A4C',ORD='#C65A22',BL='#2F6FE0',BLD='#1F4FA8',YE='#FFC93C',GR='#6DBB5A',WA='#A9DDDB';
@@ -1085,7 +1093,7 @@ addEventListener('keydown',e=>{if(e.code=='Escape'){if(mode=='play')leave();else
  if(mode=='cal'&&e.code=='Space'&&!e.repeat){e.preventDefault();calTap(e.timeStamp);return}
  if(mode!='play'||!KEY[e.code])return;e.preventDefault();if(!e.repeat){press(e.code,KEY[e.code]);for(const s of KEY[e.code])step(s,e.timeStamp)}});
 function leave(msg){stop();G=null;show('start');if(msg)$('best').textContent=msg}
-$('quit').onclick=()=>leave();$('bStart').onclick=()=>go();$('bAgain').onclick=()=>begin();$('bHome').onclick=()=>leave();
+$('quit').onclick=()=>leave();$('bStart').onclick=()=>go();$('bAgain').onclick=$('bRe').onclick=()=>begin();$('bNext').onclick=goNext;$('bHome').onclick=()=>leave();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='play')leave('화면을 벗어나서 멈췄어요');else if(mode=='cal')closeCal();else if(mode=='list')stop()}});
 const badge=n=>n?'<span class="dot">'+n+'</span>':'';
 function paintStart(){today();paintCard('bMis');const S=cur(),l=lvNow(),b=(mem.rec[S.id]||[])[l];$('sLv').textContent='노래 · '+LV[l].n;$('sName').textContent=S.n;$('hName').textContent=heroOf(mem.hero).n;$('hBean').textContent=mem.bean;$('bHero').classList.toggle('new',HEROES.some(canBuy));
