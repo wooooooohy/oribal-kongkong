@@ -383,7 +383,11 @@ const NB=72, stepsOf=ch=>[...ch].reduce((a,c)=>a+(/[Bxylr]/.test(c)?2:/[LR]/.tes
 const trackFor=(S,l)=>S&&S.recorded&&S.recorded[Math.min(l||0,1)];
 const sectionsOf=(S,l)=>trackFor(S,l)?.len||S?.len||SECT.map(q=>q.len);
 const secOf=(i,S=G&&G.S,l=G&&G.l)=>{let k=0;for(const n of sectionsOf(S,l)){if(i<n)return k;i-=n;k++}return SECT.length-1}; // 세 박자 노래는 구간 길이가 달라서 노래마다 len을 둘 수 있다
-function timeline(l,S){const bt=S.bt||4,track=trackFor(S,l),sections=sectionsOf(S,l),nb=track?sections.reduce((a,n)=>a+n,0):NB,bpm=track?Array(4).fill(track.bpm):LV[l].bpm,d0=60/bpm[0],phase=track?.phase||0,audioStart=.35+bt*d0,cnt=[...Array(bt).keys()].map(i=>.35+phase+i*d0),t=[audioStart+phase];
+function timeline(l,S){const bt=S.bt||4,track=trackFor(S,l),sections=sectionsOf(S,l),nb=track?sections.reduce((a,n)=>a+n,0):NB;
+ if(track?.beats){ // MP3에서 측정한 각 박자의 상대 시각. 고정 BPM 누적 오차를 피한다.
+  const d0=(track.beats[bt]-track.beats[0])/bt,phase=track.beats[0],audioStart=.35+bt*d0,cnt=[...Array(bt).keys()].map(i=>.35+phase+i*d0),t=track.beats.map(b=>audioStart+b);
+  return{cnt,t,d0,nb,sections,audioStart,end:t[nb]}}
+ const bpm=track?Array(4).fill(track.bpm):LV[l].bpm,d0=60/bpm[0],phase=track?.phase||0,audioStart=.35+bt*d0,cnt=[...Array(bt).keys()].map(i=>.35+phase+i*d0),t=[audioStart+phase];
  for(let i=0;i<nb;i++)t.push(t[i]+60/bpm[secOf(i,S,l)]);return{cnt,t,d0,nb,sections,audioStart,end:t[nb]}}
 const beatT=(L,i)=>{const k=Math.floor(i);return L.t[k]+(i-k)*(L.t[k+1]-L.t[k])}; // 반 박자(12.5 같은 값)도 된다
 
@@ -651,12 +655,14 @@ F E|c5 d5 e5 f5 g#5 . b5 .
 Am|a5 . e5 . a5 . . .`},
 {id:'kongkong-vocal',n:'오리발 콩콩!',by:'새로 만든 보컬곡',pv:0,free:true,
  recorded:[
-  {file:'audio/kongkong-basic.mp3',bpm:122.55,phase:.109,len:[20,20,24,28]},
-  {file:'audio/kongkong-challenge.mp3',bpm:147.125,phase:.088,len:[20,24,28,38]}],
- e:["LR.L.RL.R.L.RL.R.L.R","LRLR.LRLR.LRLR.LRL.B","RLRBL.RLBRL.RLRLR.BLRL.R","LRLBRL.RBLRLR.LRLBRL.RLRLR.B"],c:["LR.L.RL.R.L.RL.R.L.R","l-L.LR.LR.R.LR.LL.RL.R.R","LRB.LR.LR.Bl-.RR.LB.RL.r-R.B","LB.R.LR.B.LR.l-.FR.B.LR.B.fR.l-.LB.R.B"],h:["LR.L.RL.R.L.RL.R.L.R","l-L.LR.LR.R.LR.LL.RL.R.R","LRB.LR.LR.Bl-.RR.LB.RL.r-R.B","LB.R.LR.B.LR.l-.FR.B.LR.B.fR.l-.LB.R.B"],p:["LR.L.RL.R.L.RL.R.L.R","l-L.LR.LR.R.LR.LL.RL.R.R","LRB.LR.LR.Bl-.RR.LB.RL.r-R.B","LB.R.LR.B.LR.l-.FR.B.LR.B.fR.l-.LB.R.B"]}];
+  {file:'audio/kongkong-basic.mp3',bpm:122.55,len:[20,20,24,28],beats:[0.1047,0.5986,1.0925,1.5828,2.0724,2.562,3.0516,3.5405,4.0265,4.5154,5.005,5.4939,5.9798,6.4688,6.9583,7.4479,7.9368,8.4228,8.9117,9.4006,9.8866,10.3748,10.8608,11.3497,11.8393,12.3289,12.8185,13.3074,13.7934,14.2823,14.7719,15.2608,15.7468,16.235,16.721,17.2099,17.6995,18.1891,18.6786,19.1676,19.6535,20.1424,20.632,21.1216,21.6112,22.1001,22.5861,23.075,23.5646,24.0542,24.5431,25.0284,25.513,25.9983,26.4872,26.9768,27.4664,27.956,28.4456,28.9352,29.4248,29.9151,30.4083,30.8985,31.3881,31.8777,32.3673,32.8562,33.3422,33.8311,34.3207,34.8096,35.2949,35.7802,36.2684,36.7544,37.2433,37.7322,38.2175,38.7028,39.191,39.677,40.1659,40.6562,41.1508,41.6504,42.1543,42.6582,43.1584,43.6574,44.1526,44.6465,45.1461]},
+  {file:'audio/kongkong-challenge.mp3',bpm:147.125,len:[20,24,28,38],beats:[0.0887,0.5008,0.9136,1.3257,1.7343,2.1414,2.5449,2.9484,3.3555,3.764,4.1755,4.584,4.9911,5.3953,5.8024,6.2102,6.6181,7.0259,7.4337,7.8408,8.2443,8.6479,9.0557,9.4671,9.8756,10.2827,10.6869,11.0934,11.4976,11.9047,12.3125,12.7203,13.1281,13.5352,13.9388,14.3423,14.7501,15.1615,15.5693,15.9735,16.3807,16.7885,17.1963,17.6041,18.0119,18.4197,18.8276,19.2354,19.6432,20.051,20.4581,20.8616,21.2652,21.6723,22.0801,22.4879,22.8957,23.3035,23.7114,24.1192,24.527,24.9348,25.3433,25.7547,26.1633,26.5711,26.9789,27.3867,27.7945,28.2016,28.6058,29.0123,29.4165,29.8229,30.2271,30.6335,31.0377,31.4442,31.8484,32.2555,32.6626,33.0668,33.474,33.8818,34.2896,34.6981,35.1095,35.518,35.9258,36.333,36.7365,37.1393,37.5428,37.9499,38.3577,38.7656,39.1734,39.5812,39.989,40.3968,40.8046,41.2125,41.6203,42.0274,42.4316,42.8387,43.2465,43.6544,44.0622,44.47,44.8778]}],
+ e:["LRLR.L.R.L.R.L.R.L.R","LR.LRLRL.R.LRL.RLRLB","RLRBLRLBRLR.L.R.L.RBLRLR","LRLBRLRBLRLRLRLBRLR.LRL.R..B"],c:["LRLRL.RL.R.L.R..L..R","l-.LLRL.RR.L.R.LLR.L.R.R","LR.BLR..L.R.B.l-RR.LBRLr-R.B","LB.RLR.BLR..l-..F.R..B.L..RBfR.l-L.BRB"],h:["LRLRL.RL.R.L.R..L..R","l-.LLRL.RR.L.R.LLR.L.R.R","LR.BLR..L.R.B.l-RR.LBRLr-R.B","LB.RLR.BLR..l-..F.R..B.L..RBfR.l-L.BRB"],p:["LRLRL.RL.R.L.R..L..R","l-.LLRL.RR.L.R.LLR.L.R.R","LR.BLR..L.R.B.l-RR.LBRLr-R.B","LB.RLR.BLR..l-..F.R..B.L..RBfR.l-L.BRB"]}];
 const PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},midi=s=>s=='.'?0:PC[s[0]]+(s[1]=='#')+12*(+s.at(-1)+1);
 for(const s of SONGS){s.chs=[s.e,s.c,s.h,s.p].map(q=>q.join(''));if(s.recorded)continue;s.bars=s.m.split('\n').map(l=>{const[h,k]=l.split('|'),q=h.split(' ');return{h:[q[0],q[1]||q[0]].map(a=>[48+PC[a[0].toLowerCase()],a[1]=='m'?1:0]),k:k.split(' ').map(q=>q.includes('/')?q.split('/').map(midi):midi(q))}});s.up=(s.pick||'').split(' ').filter(Boolean).map(midi)}
 const cur=()=>SONGS.find(s=>s.id==mem.song)||SONGS[0];
+// 보컬곡의 출력 시계가 달라서 입력 보정도 기존 합성곡과 따로 저장한다.
+const offsetFor=S=>S?.recorded?(Number.isFinite(mem.voiceOff)?mem.voiceOff:0):mem.off,setOffset=(S,v)=>{if(S?.recorded)mem.voiceOff=v;else mem.off=v};
 // 노래는 순서대로 열린다: 앞 노래를 완주하거나, 광고를 보면 다음 노래가 열린다
 const isOpen=i=>i==0||!!(SONGS[i].free||mem.all||mem.star[SONGS[i].id]||mem.star[SONGS[i-1].id]||mem.opened[SONGS[i].id]),nextLock=()=>SONGS.findIndex((_,i)=>!isOpen(i));
 const starOn=(id,l)=>(mem.star[id]||0)>>l>0; // 높은 단계를 완주했으면 아래 별도 켠다
@@ -724,7 +730,7 @@ async function makeRecorded(l,S){const track=trackFor(S,l),L=timeline(l,S),res=a
  const dec=new Offline(2,1,RATE),raw=await dec.decodeAudioData(await res.arrayBuffer());
  const c=new Offline(raw.numberOfChannels,Math.ceil(RATE*Math.max(L.end+1.2,L.audioStart+raw.duration)),RATE),x=c.createBufferSource();x.buffer=raw;x.connect(c.destination);
  x.start(L.audioStart);L.cnt.forEach((t,i)=>{tone(c,c.destination,t,i==(S.bt||4)-1?1240:930,.09,.5);tone(c,c.destination,t,i==(S.bt||4)-1?2480:1860,.04,.15)});
- const B=await render(c);let e=0,m=0,n=0;for(let ch=0;ch<B.numberOfChannels;ch++){const D=B.getChannelData(ch);for(let i=0;i<D.length;i+=3){e+=D[i]*D[i];m=Math.max(m,Math.abs(D[i]));n++}}B.vol=Math.min(.92/Math.max(m,.001),.075/Math.max(Math.sqrt(e/n),.001));return B}
+ const B=await render(c);let e=0,m=0,n=0;for(let ch=0;ch<B.numberOfChannels;ch++){const D=B.getChannelData(ch);for(let i=0;i<D.length;i+=3){e+=D[i]*D[i];m=Math.max(m,Math.abs(D[i]));n++}}B.vol=Math.min(.65/Math.max(m,.001),.12/Math.max(Math.sqrt(e/n),.001));return B}
 function song(l=lvNow(),S=cur()){const k=S.id+l;if(songs[k])return songs[k];
  const old=Object.keys(songs);if(old.length>3)delete songs[old[0]];
  const p=songs[k]=S.recorded?makeRecorded(l,S):make(l,S);p.catch(()=>delete songs[k]);return p}
@@ -758,7 +764,11 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let mode='start',G=null,t0=0,view={k:1,H:780,ox:0,W:390};
 const duck={lean:0,aim:0,head:-1,tap:-9,both:-9,oops:-9};let bits=[],rings=[];
 const sec=()=>performance.now()/1000;
-const songT=()=>clock()-t0-lat();
+// 녹음곡은 스피커에서 실제로 출력되는 오디오 시계를 판정·화면에 공통으로 사용한다.
+function recordedClock(){const now=performance.now(),current=ac.currentTime;if(ac.state!=='running')return current;
+ try{const stamp=ac.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&Math.abs(now-stamp.performanceTime)<750){const heard=stamp.contextTime+(now-stamp.performanceTime)/1000;if(heard>=current-.75&&heard<=current+.02)return Math.max(0,Math.min(current,heard))}}catch(e){}
+ const base=Number(ac.baseLatency)||0,out=Number(ac.outputLatency)||0;return Math.max(0,current-Math.min(.5,Math.max(0,base)+Math.max(0,out)))}
+const songT=()=>G?.S?.recorded?recordedClock()-t0:clock()-t0-lat();
 function posAt(t){const a=G.L.t,nb=G.L.nb;if(t<a[0])return(t-a[0])/G.L.d0;for(let i=0;i<nb;i++)if(t<a[i+1])return i+(t-a[i])/(a[i+1]-a[i]);return nb+(t-a[nb])/(a[nb]-a[nb-1])}
 function show(m){mode=m;for(const i of['start','hud','result','set','cal','list','guide','cont','ad','mis','rou','att','ready','shop','nest'])$(i).hidden=!({start:'start',nest:'nest',play:'hud',fail:'hud',result:'result',set:'start set',cal:'start cal',list:'start list',guide:'start guide',cont:'hud cont',ad:'ad',mis:base+' mis',rou:base+' rou',att:'start att',ready:'start ready',shop:'start shop'})[m].split(' ').includes(i);
  $('hud').classList.toggle('ask',m=='cont');document.body.style.touchAction=m=='play'?'none':'';if(m=='start')paintStart()}
@@ -770,7 +780,7 @@ async function begin(it){if(starting)return;starting=true;$('bStart').textConten
  if(!(mem.item[it]>0))it='';if(it){mem.item[it]--;save()}
  const max=v.lives+(it=='tube'),L=timeline(l,S),notes=[],put=(c,i)=>notes.push({c,i,t:beatT(L,i),st:0,l:0,r:0,at:0});
  [...ch].forEach((c,i)=>{if(c=='x'){put('L',i);put('R',i+.5)}else if(c=='y'){put('R',i);put('L',i+.5)}else if(c!='.'&&c!='-')put(c,i)});
- G={S,bt:S.bt||4,l,v,ch,it,max,umb:it=='umb',L,notes,steps:0,p:0,g:0,m:0,lives:max,d:[],seen:{},why:{},early:0,late:0,combo:0,run:0,st:0,off0:mem.off,sec:-1,over:0,coach:newbie()?COACH:0};
+ G={S,bt:S.bt||4,l,v,ch,it,max,umb:it=='umb',L,notes,steps:0,p:0,g:0,m:0,lives:max,d:[],seen:{},why:{},early:0,late:0,combo:0,run:0,st:0,off0:offsetFor(S),sec:-1,over:0,coach:newbie()?COACH:0};
  Object.assign(duck,{lean:0,aim:0,tap:-9,both:-9,oops:-9});duck.joy=-9;bits=[];rings=[];letGo();coach();
  text('n','0',false);text('call','');text('sub',it?josa(RW[it](),'을','를')+' 챙겼어요!':S.n,false);text('judge','');text('lv',lvText(0),false);show('play')}
  catch(e){show('start');text('best','소리를 시작하지 못했어요. 한 번 더 눌러 주세요.',false)}
@@ -796,7 +806,7 @@ function release(id){const a=ptr.get(id);if(!a)return;ptr.delete(id);for(const q
 function say(s,side,hint){const e=$('judge');e.style.left=(side<0?0:240)+'px';e.style.top=(geo().hit-104)+'px';e.textContent='';text('judge',s);if(hint){const m=document.createElement('small');m.textContent=hint;e.append(m)}G.jt=sec()}
 function drops(x,y,n,col='#fff',up=1){if(calm.matches)return;for(let i=0;i<n;i++){const a=-Math.PI*(.15+.7*Math.random());bits.push({x,y,vx:Math.cos(a)*(90+90*Math.random()),vy:Math.sin(a)*(150+130*Math.random())*up,t:sec(),r:2.5+3*Math.random(),c:col})}}
 // 자동 박자 보정: 누르는 습관과 기기 소리 지연을 판이 진행되는 동안 조금씩 따라간다
-function tune(d){mem.off=Math.max(-.2,Math.min(.25,mem.off+d*(G.sec>0?.05:.15)))}
+function tune(d){const v=offsetFor(G.S),rate=G.S.recorded?(G.sec>0?.025:.06):(G.sec>0?.05:.15);setOffset(G.S,Math.max(-.2,Math.min(.25,v+d*rate)))}
 // 연속으로 맞추면 축하한다: 5번, 10번, 그다음은 20번마다
 function streak(){const c=++G.run;if(c!=5&&c!=10&&c%20)return;text('call',c+'번 연속!');G.ct=sec();duck.joy=sec();fx.run(c);if(c>=10&&!G.st&&!$('sub').textContent){text('sub',josa(heroOf(mem.hero).n,'이','가')+' 신났어요!');G.st=sec()}
  if(!calm.matches)for(let i=0;i<Math.min(16,6+c/2);i++)bits.push({x:195+(Math.random()*2-1)*165,y:geo().hit-60-Math.random()*190,vx:(Math.random()*2-1)*50,vy:-130-90*Math.random(),t:sec()+Math.random()*.12,r:.75+.6*Math.random(),c:['#FFC93C','#FF8A4C','#fff'][i%3],star:1})}
@@ -814,7 +824,7 @@ function bad(n,why,side,hint){const w=why=='개굴!'?'개구리':why=='반대 �
   if(src){const t=ac.currentTime;src.playbackRate.setValueAtTime(1,t);src.playbackRate.linearRampToValueAtTime(.25,t+.7);const x=src;setTimeout(()=>{try{x.stop()}catch(e){}},720)}
   setTimeout(()=>{if(G&&mode=='fail')canContinue()?askContinue():finish(false)},1600)}}
 function step(s,stamp){ // s: -1 왼발, 1 오른발
- if(mode!='play')return;const late=Math.min(.1,Math.max(0,performance.now()-stamp)/1000),t=songT()-late-mem.off;
+ if(mode!='play')return;const late=Math.min(.1,Math.max(0,performance.now()-stamp)/1000),t=songT()-late-offsetFor(G.S);
  const b=$(s<0?'fL':'fR');b.classList.add('on');setTimeout(()=>{if(!held[s])b.classList.remove('on')},110);
  foot(s);duck.aim=s;duck.head=s;duck.tap=sec();
  let same=null,other=null;
@@ -952,7 +962,7 @@ function paintReady(){$('yS').textContent=cur().n+lvTag(lvNow());$('yL').innerHT
 $('yL').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;useIt=useIt==b.dataset.k?'':b.dataset.k;paintReady()};
 $('yX').onclick=()=>show('start');$('yGo').onclick=()=>begin(useIt);
 
-async function resume(){const bt=G.bt,b0=barOf(G.fnote),s=secOf(b0),d=60/G.v.bpm[s];let B;
+async function resume(){const bt=G.bt,b0=barOf(G.fnote),s=secOf(b0),d=G.S.recorded?G.L.t[b0+1]-G.L.t[b0]:60/G.v.bpm[s];let B;
  try{B=(await Promise.all([song(G.l,G.S),audio()]))[0]}catch(e){return finish(false)}
  for(const n of G.notes)if(n.i>=b0){if(n.st==1){const k=n.c=='B'||n.hold==2?2:1;G.steps-=k;G[n.p?'p':'g']-=k}n.st=n.l=n.r=n.hold=0} // 빠진 마디는 처음부터 다시
  Object.assign(G,{cont:1,lives:1,over:0,from:b0,cd:d,grp:-1,sec:s,jt:0});Object.assign(duck,{lean:0,aim:0,tap:-9,both:-9,oops:-9});bits=[];rings=[];
@@ -961,13 +971,13 @@ async function resume(){const bt=G.bt,b0=barOf(G.fnote),s=secOf(b0),d=60/G.v.bpm
  text('n',String(G.steps),false);text('call','');text('sub','다시 출발!');text('judge','');text('lv',lvText(s),false);G.pos=posAt(songT());show('play')}
 const CALLS={B:['폴짝!','통나무는 두 발을 함께'],F:['쉿!','잠자는 개구리는 밟지 않기'],D:['콩콩!','같은 발을 한 번 더'],K:['꾹!','긴 연잎은 누르고 있기'],H:['다다닥!','반 박자에 두 발을 번갈아'],W:['뒤뚱뒤뚱!','몸풀기예요. 틀려도 괜찮아요']};
 function tick(){const t=songT(),p=posAt(t);if(mode=='play')G.pos=p;
- if(mode=='play'){holding(t-mem.off);
-  for(const n of G.notes)if(!n.st&&t-mem.off-n.t>G.v.gd+.02){if(/[Ff]/.test(n.c)){n.st=3;n.at=sec();say('쉿!',n.c=='F'?1:-1)}else {n.auto=1;bad(n,'앗!',sideOf(n),n.c=='B'&&(n.l||n.r)?'두 발 함께!':n.early?'빨라요':'놓쳤어요')};if(mode!='play')return}
+ if(mode=='play'){const off=offsetFor(G.S);holding(t-off);
+  for(const n of G.notes)if(!n.st&&t-off-n.t>G.v.gd+.02){if(/[Ff]/.test(n.c)){n.st=3;n.at=sec();say('쉿!',n.c=='F'?1:-1)}else {n.auto=1;bad(n,'앗!',sideOf(n),n.c=='B'&&(n.l||n.r)?'두 발 함께!':n.early?'빨라요':'놓쳤어요')};if(mode!='play')return}
   const back=G.from!=null&&t<G.L.t[G.from]-.02;G.beat=back?(t-G.L.t[G.from])/G.cd:p;if(back){const c=Math.floor((t-G.L.t[G.from])/G.cd+G.bt+.02);text('call',c<0?'':['하나','둘','셋','넷'][Math.min(G.bt-1,c)])}
   else if(p<0&&!(G.coach>0&&p>=-1.5)){const c=Math.floor(p+G.bt);text('call',['하나','둘','셋','넷'][Math.max(0,c)]||'');if(c<0)text('call','')}
   const k=Math.floor(p+1.6);if(!back&&p>=0&&k<G.L.nb){const g=Math.floor(k/G.bt);if(g!=G.grp){G.grp=g;const c=G.ch.slice(g*G.bt,g*G.bt+G.bt),y=/[lr]/.test(c)&&!(G.seen.K&&/[Ff]/.test(c))?'K':/[xy]/.test(c)?'H':/[Ff]/.test(c)?'F':/B/.test(c)?'B':/LL|RR/.test(c)?'D':'W';if(G.coach>0)G.seen.W=1;else{const first=!G.seen[y];if(G.ct&&!first)G.nc=CALLS[y][0];else{G.ct=0;text('call',CALLS[y][0])}if(!G.st||first)text('sub',first?CALLS[y][1]:'');if(first)G.st=0;G.seen[y]=1}}}
   if(G.ct&&sec()-G.ct>1.1){G.ct=0;if(G.nc&&p>=0&&!G.over&&!back)text('call',G.nc);G.nc=''}
-  coach(p>=-1.5?t-mem.off:null);
+  coach(p>=-1.5?t-off:null);
   const s=secOf(Math.max(0,Math.min(G.L.nb-1,Math.floor(p+.05))));if(!back&&s!=G.sec){G.sec=s;text('lv',lvText(s),s>0)}
   if(t>G.L.end+.25&&!G.over){G.over=sec();text('call','다 건넜다!');text('sub','');fx.star()}
   if(t>G.L.end+1)arrive()}
@@ -999,7 +1009,7 @@ function talk(ok,avg){const top=Object.entries(G.why).sort((a,b)=>b[1]-a[1])[0];
 let nextUp=null,up1=0;
 function nextStage(S,l){const i=SONGS.indexOf(S),fit=(q,k)=>{while(!canLv(q,k))k--;return k};if(i+1<SONGS.length)return isOpen(i+1)?{S:SONGS[i+1],l:fit(SONGS[i+1],l),up:0}:null;return l<TOP?{S:SONGS[0],l:fit(SONGS[0],l+1),up:1}:null}
 function goNext(){const n=nextUp;if(!n||starting)return;nextUp=null;mem.song=n.S.id;mem.lv=n.l;save();$('bNext').textContent='준비 중';begin()}
-function finish(ok){if(!G||G.fin)return;G.fin=1;stop();{const m=G.d.reduce((a,b)=>a+b,0)/(G.d.length||1),v=Math.sqrt(G.d.reduce((a,b)=>a+(b-m)**2,0)/(G.d.length||1));if(G.d.length<20||v>.065||G.m*3>G.d.length)mem.off=G.off0;save()} // 들쭉날쭉하게 누른 판은 보정에 쓰지 않는다
+function finish(ok){if(!G||G.fin)return;G.fin=1;stop();{const m=G.d.reduce((a,b)=>a+b,0)/(G.d.length||1),v=Math.sqrt(G.d.reduce((a,b)=>a+(b-m)**2,0)/(G.d.length||1));if(G.d.length<20||v>.065||G.m*3>G.d.length)setOffset(G.S,G.off0);save()} // 들쭉날쭉하게 누른 판은 보정에 쓰지 않는다
  const S=G.S,l=G.l,id=S.id,rc=mem.rec[id]=mem.rec[id]||[0,0,0,0],rec=G.steps>rc[l],TOTAL=stepsOf(G.ch);if(rec){rc[l]=G.steps;save()}G.ok=ok;
  $('rS').textContent=S.n+lvTag(l);$('rN').textContent=G.steps+'걸음';$('rT').textContent=TOTAL+'걸음 중'+(rec?' · 최고 기록이에요!':rc[l]?' · 최고 '+rc[l]+'걸음':'');
  $('r0').textContent=G.p+'번';$('r1').textContent=G.g+'번';$('r2').textContent=G.m+'번';
@@ -1200,7 +1210,7 @@ function paintStart(){today();paintCard('bMis');const S=cur(),l=lvNow(),b=(mem.r
 setInterval(()=>{if(mode=='start')paintStart();else if(mode=='mis')paintMis();else if(mode=='result')paintCard('rMis')},20000); // 남은 시간 새로 고침
 $('bSound').onclick=()=>{mem.mute=mem.mute?0:1;save();if(master)master.gain.value=mem.mute?0:1;paintStart()};
 function paintSet(){$('tAll').textContent=mem.all?'다시 잠그기':'노래 모두 열기';
- $('offT').textContent=Math.abs(mem.off)<.005?'게임하는 동안 저절로 맞춰져요. 직접 맞출 수도 있어요.':'지금은 '+Math.abs(mem.off).toFixed(2)+'초 '+(mem.off>0?'늦게':'빨리')+' 누르는 만큼 맞춰 뒀어요.'}
+ const off=offsetFor(cur());$('offT').textContent=Math.abs(off)<.005?'게임하는 동안 저절로 맞춰져요. 직접 맞출 수도 있어요.':'지금은 '+Math.abs(off).toFixed(2)+'초 '+(off>0?'늦게':'빨리')+' 누르는 만큼 맞춰 뒀어요.'}
 $('tAll').onclick=()=>{mem.all=mem.all?0:1;if(!mem.all&&!isOpen(SONGS.indexOf(cur())))mem.song='walk';save();paintSet();paintStart()};
 let wipe=0;$('tWipe').onclick=()=>{if(!wipe){wipe=1;$('tWipe').textContent='한 번 더 누르기';setTimeout(()=>{wipe=0;$('tWipe').textContent='기록 지우기'},3000);return}try{localStorage.removeItem('duck-kong')}catch(e){}location.reload()};
 $('bSet').onclick=()=>{paintSet();show('set')};$('bDone').onclick=()=>show('start');
@@ -1225,11 +1235,11 @@ $('rows').onclick=async e=>{const b=e.target.closest('button');if(!b)return;hint
  save();paintList();paintStart();preview()};
 $('bSong').onclick=openList;$('bOther').onclick=()=>{G=null;openList()};$('bListX').onclick=closeList;$('bPick').onclick=go;
 let C=null;
-$('bCal').onclick=async()=>{show('cal');$('calT').textContent='똑, 똑 소리에 맞춰 열 번 눌러 주세요.';$('tap').textContent='콩';await audio();latS=rawLat();const a=ac.currentTime+.8;ck.c=ac.currentTime;ck.p=performance.now()/1000;C={a,d:[],o:ac.createGain()};C.o.connect(ac.destination);
+$('bCal').onclick=async()=>{show('cal');$('calT').textContent='똑, 똑 소리에 맞춰 열 번 눌러 주세요.';$('tap').textContent='콩';await audio();latS=rawLat();const a=ac.currentTime+.8;ck.c=ac.currentTime;ck.p=performance.now()/1000;C={a,d:[],o:ac.createGain(),S:cur()};C.o.connect(ac.destination);
  for(let i=0;i<40;i++)tone(ac,C.o,a+i*.6,i%4?930:1240,.09,.5)};
-function calTap(st){if(!C||C.done)return;const t=clock()-lat()-Math.min(.1,Math.max(0,performance.now()-st)/1000)-C.a,i=Math.round(t/.6);if(i<0)return;C.d.push(t-i*.6);const n=C.d.length;$('tap').textContent=n<10?String(10-n):'콩';
+function calTap(st){if(!C||C.done)return;const t=(C.S.recorded?recordedClock():clock()-lat())-Math.min(.1,Math.max(0,performance.now()-st)/1000)-C.a,i=Math.round(t/.6);if(i<0)return;C.d.push(t-i*.6);const n=C.d.length;$('tap').textContent=n<10?String(10-n):'콩';
  if(n>=10){const s=C.d.slice(2).sort((a,b)=>a-b),m=(s[3]+s[4])/2;C.done=1;C.o.disconnect();if(s[6]-s[1]>.16){$('calT').textContent='박자가 들쭉날쭉해서 맞추지 못했어요. 닫고 다시 해 주세요.';return}
-  mem.off=Math.round(m*1000)/1000;save();$('calT').textContent=Math.abs(m)<.005?'딱 맞아요! 보정할 게 없어요.':'소리보다 '+Math.abs(m).toFixed(2)+'초 '+(m>0?'늦게':'빨리')+' 누르시네요. 이만큼 맞춰 뒀어요.'}}
+  setOffset(C.S,Math.round(m*1000)/1000);save();$('calT').textContent=Math.abs(m)<.005?'딱 맞아요! 보정할 게 없어요.':'소리보다 '+Math.abs(m).toFixed(2)+'초 '+(m>0?'늦게':'빨리')+' 누르시네요. 이만큼 맞춰 뒀어요.'}}
 $('tap').addEventListener('pointerdown',e=>calTap(e.timeStamp));
 function closeCal(){if(C){C.o.disconnect();C=null}paintSet();show(mode=='cal'?'set':'start')}
 $('bCalX').onclick=closeCal;
