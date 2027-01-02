@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="연못 위 발판에서 날개를 편 오리와 토끼, 고양이, 병아리, 펭귄">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="왼발과 오른발 버튼을 박자에 맞춰 눌러 오리를 연못 건너로 보내는 30~52초짜리 리듬 게임 시험판. 노래마다 기본이 있고 한 번 완주하면 도전이 열린다. 콩콩 산책을 완주하면 아리랑, 도라지타령, 캉캉, 환희의 송가, 터키 행진곡, 징글벨, 연못 디스코, 오리발 콩콩!이 차례로 열린다. 아침, 낮, 밤 시간대 미션을 채우면 룰렛권을 받아 시험용 가짜 포인트가 나오는 룰렛을 돌리고, 가짜 광고를 보면 콩과 아이템만 나오는 콩 룰렛을 돌린다. 연속 출석 3일째와 7일째에 가짜 포인트를 준다. 튜브, 연잎 우산, 콩 주머니 아이템과 병아리, 펭귄, 토끼, 고양이 친구가 있다. 리듬 게임, 발박자 게임, 타이밍 게임.">
+<meta name="claude:search" content="왼발과 오른발 버튼을 박자에 맞춰 눌러 오리를 연못 건너로 보내는 30~52초짜리 리듬 게임 시험판. 노래마다 기본이 있고 한 번 완주하면 도전이 열린다. 콩콩 산책을 완주하면 아리랑, 도라지타령, 캉캉, 환희의 송가, 터키 행진곡, 징글벨, 연못 디스코가 차례로 열린다. 보컬곡 오리발 콩콩!은 처음부터 선택할 수 있다. 아침, 낮, 밤 시간대 미션을 채우면 룰렛권을 받아 시험용 가짜 포인트가 나오는 룰렛을 돌리고, 가짜 광고를 보면 콩과 아이템만 나오는 콩 룰렛을 돌린다. 연속 출석 3일째와 7일째에 가짜 포인트를 준다. 튜브, 연잎 우산, 콩 주머니 아이템과 병아리, 펭귄, 토끼, 고양이 친구가 있다. 리듬 게임, 발박자 게임, 타이밍 게임.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Jua&display=swap">
 <style>
@@ -649,7 +649,7 @@ C|g5 . e5 g5 . a5 g5 e5
 G|d5 . b4 d5 g5 . f5 d5
 F E|c5 d5 e5 f5 g#5 . b5 .
 Am|a5 . e5 . a5 . . .`},
-{id:'kongkong-vocal',n:'오리발 콩콩!',by:'새로 만든 보컬곡',pv:0,
+{id:'kongkong-vocal',n:'오리발 콩콩!',by:'새로 만든 보컬곡',pv:0,free:true,
  recorded:[
   {file:'audio/kongkong-basic.mp3',bpm:122.55,phase:.109,len:[20,20,24,28]},
   {file:'audio/kongkong-challenge.mp3',bpm:147.125,phase:.088,len:[20,24,28,38]}],
@@ -658,12 +658,14 @@ const PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},midi=s=>s=='.'?0:PC[s[0]]+(s[1]=='#')+12
 for(const s of SONGS){s.chs=[s.e,s.c,s.h,s.p].map(q=>q.join(''));if(s.recorded)continue;s.bars=s.m.split('\n').map(l=>{const[h,k]=l.split('|'),q=h.split(' ');return{h:[q[0],q[1]||q[0]].map(a=>[48+PC[a[0].toLowerCase()],a[1]=='m'?1:0]),k:k.split(' ').map(q=>q.includes('/')?q.split('/').map(midi):midi(q))}});s.up=(s.pick||'').split(' ').filter(Boolean).map(midi)}
 const cur=()=>SONGS.find(s=>s.id==mem.song)||SONGS[0];
 // 노래는 순서대로 열린다: 앞 노래를 완주하거나, 광고를 보면 다음 노래가 열린다
-const isOpen=i=>i==0||!!(mem.all||mem.star[SONGS[i].id]||mem.star[SONGS[i-1].id]||mem.opened[SONGS[i].id]),nextLock=()=>SONGS.findIndex((_,i)=>!isOpen(i));
+const isOpen=i=>i==0||!!(SONGS[i].free||mem.all||mem.star[SONGS[i].id]||mem.star[SONGS[i-1].id]||mem.opened[SONGS[i].id]),nextLock=()=>SONGS.findIndex((_,i)=>!isOpen(i));
 const starOn=(id,l)=>(mem.star[id]||0)>>l>0; // 높은 단계를 완주했으면 아래 별도 켠다
 const canLv=(S,l)=>!l||l<=TOP&&!!(mem.all||starOn(S.id,l-1)); // 한 단계를 완주하면 그 노래의 다음 단계가 열린다
 const lvNow=(S=cur())=>{let l=Math.min(mem.lv,TOP);while(!canLv(S,l))l--;return l},lvTag=l=>l?' · '+LV[l].n:''; // 기본은 이름을 보여 주지 않는다
 if(!(mem.lv>=0&&mem.lv<4))mem.lv=0;
 if(!isOpen(SONGS.indexOf(cur())))mem.song='walk';
+// 공개 신곡 바로가기: 일반 게임에서도 곧바로 기본 모드를 선택한다.
+if(new URLSearchParams(location.search).get('song')==='kongkong-vocal'){mem.song='kongkong-vocal';mem.lv=0;save()}
 
 /* ---------- 소리 ---------- */
 let ac=null,master=null,noise=null,src=null;const songs={};
